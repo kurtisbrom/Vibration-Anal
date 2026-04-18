@@ -1,0 +1,1214 @@
+<html>
+<head>
+<meta charset="utf-8">
+<title>VAULT-VIB 3000</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=VT323&family=Share+Tech+Mono&display=swap');
+
+:root {
+  --bg: #050a05;
+  --bg2: #0a140a;
+  --fg: #39ff41;
+  --fg-dim: #1ea028;
+  --fg-bright: #b6ffb6;
+  --warn: #ff9933;
+  --danger: #ff3838;
+  --border: #1ea028;
+}
+.amber {
+  --fg: #ffb000;
+  --fg-dim: #aa7500;
+  --fg-bright: #ffdc80;
+  --border: #aa7500;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--bg); color: var(--fg); font-family: 'VT323', 'Share Tech Mono', 'Courier New', monospace; font-size: 20px; line-height: 1.35; min-height: 100vh; overflow-x: hidden; }
+
+body::before {
+  content: "";
+  position: fixed; inset: 0;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,0.18) 0px, rgba(0,0,0,0.18) 1px, transparent 1px, transparent 3px);
+  pointer-events: none; z-index: 9999;
+}
+body::after {
+  content: "";
+  position: fixed; inset: 0;
+  background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,0.6) 100%);
+  pointer-events: none; z-index: 9998;
+}
+
+.flicker { animation: flicker 3s infinite; }
+@keyframes flicker {
+  0%, 100% { opacity: 1; }
+  48% { opacity: 1; }
+  49% { opacity: 0.8; }
+  50% { opacity: 1; }
+  72% { opacity: 0.95; }
+  73% { opacity: 1; }
+}
+
+.glow { text-shadow: 0 0 4px var(--fg), 0 0 8px var(--fg-dim); }
+.dim { color: var(--fg-dim); }
+.bright { color: var(--fg-bright); text-shadow: 0 0 5px var(--fg-bright); }
+.warn { color: var(--warn); text-shadow: 0 0 5px var(--warn); }
+.danger { color: var(--danger); text-shadow: 0 0 6px var(--danger); }
+
+#boot { position: fixed; inset: 0; background: var(--bg); z-index: 1000; padding: 4vh 5vw; white-space: pre-wrap; overflow: hidden; }
+#boot .line { opacity: 0; animation: typein 0.1s forwards; }
+@keyframes typein { to { opacity: 1; } }
+
+#app { display: none; padding: 16px 24px 48px; max-width: 1200px; margin: 0 auto; }
+
+header { border-bottom: 2px solid var(--border); padding: 12px 0 8px; margin-bottom: 16px; display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px; }
+header h1 { margin: 0; font-size: 36px; letter-spacing: 3px; text-shadow: 0 0 6px var(--fg), 0 0 14px var(--fg-dim); }
+header .sub { font-size: 16px; color: var(--fg-dim); letter-spacing: 2px; }
+header .userbar { text-align: right; font-size: 16px; }
+header .userbar select, header .userbar button { margin-left: 6px; }
+
+nav { display: flex; gap: 0; margin-bottom: 16px; border-bottom: 1px dashed var(--border); }
+nav button { background: transparent; color: var(--fg-dim); border: none; border-bottom: 2px solid transparent; padding: 8px 18px; font-family: inherit; font-size: 20px; letter-spacing: 2px; cursor: pointer; }
+nav button:hover { color: var(--fg); }
+nav button.active { color: var(--fg-bright); border-bottom-color: var(--fg); text-shadow: 0 0 5px var(--fg); }
+
+button, select, input, textarea {
+  background: var(--bg2); color: var(--fg); border: 1px solid var(--border);
+  font-family: inherit; font-size: 18px; padding: 6px 10px; outline: none;
+}
+button { cursor: pointer; letter-spacing: 1px; }
+button:hover { background: var(--fg-dim); color: var(--bg); }
+button.primary { background: var(--fg-dim); color: var(--bg); font-weight: bold; }
+button.primary:hover { background: var(--fg); }
+button.danger { border-color: var(--danger); color: var(--danger); }
+button.danger:hover { background: var(--danger); color: var(--bg); }
+select, input, textarea { width: 100%; }
+label { display: block; font-size: 16px; color: var(--fg-dim); margin-bottom: 2px; letter-spacing: 1px; }
+
+.panel { border: 1px solid var(--border); padding: 14px 18px; margin-bottom: 18px; background: rgba(30,160,40,0.03); }
+.panel h2 { margin: 0 0 12px; font-size: 24px; color: var(--fg-bright); letter-spacing: 2px; text-shadow: 0 0 4px var(--fg); border-bottom: 1px dashed var(--fg-dim); padding-bottom: 4px; }
+.panel h3 { margin: 16px 0 6px; font-size: 20px; color: var(--fg); letter-spacing: 1px; }
+
+.grid { display: grid; gap: 12px; }
+.g2 { grid-template-columns: 1fr 1fr; }
+.g3 { grid-template-columns: 1fr 1fr 1fr; }
+.g4 { grid-template-columns: 1fr 1fr 1fr 1fr; }
+@media (max-width: 700px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
+
+.feature-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 14px; }
+@media (max-width: 700px) { .feature-grid { grid-template-columns: 1fr; } }
+.feature-grid label { display: flex; align-items: flex-start; gap: 8px; cursor: pointer; padding: 2px 4px; color: var(--fg); font-size: 17px; letter-spacing: 0; }
+.feature-grid label:hover { background: rgba(30,160,40,0.1); }
+.feature-grid input[type=checkbox] { width: auto; margin-top: 5px; accent-color: var(--fg); }
+
+.group-title { color: var(--fg-bright); font-size: 18px; letter-spacing: 2px; margin: 10px 0 4px; border-left: 3px solid var(--fg); padding-left: 8px; }
+
+.result-card { border: 1px solid var(--border); padding: 10px 14px; margin-bottom: 10px; background: rgba(30,160,40,0.04); }
+.result-card.high { border-color: var(--fg-bright); box-shadow: 0 0 10px rgba(57,255,65,0.2); }
+.result-card.severe { border-color: var(--danger); box-shadow: 0 0 12px rgba(255,56,56,0.25); }
+.result-card.moderate { border-color: var(--warn); box-shadow: 0 0 10px rgba(255,153,51,0.2); }
+.result-card .head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px; }
+.result-card .title { font-size: 22px; color: var(--fg-bright); text-shadow: 0 0 4px var(--fg); }
+.result-card .badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.badge { padding: 2px 8px; border: 1px solid currentColor; font-size: 15px; letter-spacing: 1px; }
+.badge.sev-severe { color: var(--danger); }
+.badge.sev-moderate { color: var(--warn); }
+.badge.sev-suspect { color: var(--fg); }
+.badge.sev-data { color: var(--fg-dim); }
+
+.bar { height: 8px; background: var(--bg2); border: 1px solid var(--fg-dim); margin: 6px 0; position: relative; }
+.bar-fill { height: 100%; background: var(--fg); box-shadow: 0 0 6px var(--fg); }
+.bar-fill.severe { background: var(--danger); box-shadow: 0 0 6px var(--danger); }
+.bar-fill.moderate { background: var(--warn); box-shadow: 0 0 6px var(--warn); }
+
+.ascii { white-space: pre; font-family: 'Courier New', monospace; color: var(--fg-dim); font-size: 12px; line-height: 1.1; }
+
+.quip { font-style: italic; color: var(--fg-dim); border-left: 2px solid var(--fg-dim); padding: 4px 10px; margin: 8px 0; font-size: 17px; }
+
+.status-bar { position: fixed; bottom: 0; left: 0; right: 0; background: var(--bg); border-top: 2px solid var(--border); padding: 4px 18px; font-size: 15px; color: var(--fg-dim); display: flex; justify-content: space-between; letter-spacing: 1px; z-index: 100; }
+
+ul.tight { margin: 4px 0; padding-left: 22px; }
+ul.tight li { margin: 3px 0; }
+
+.history-item { border: 1px solid var(--fg-dim); padding: 8px 12px; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 12px; cursor: pointer; }
+.history-item:hover { background: rgba(30,160,40,0.08); border-color: var(--fg); }
+.history-item .meta { font-size: 15px; color: var(--fg-dim); }
+
+.rule-entry { border-bottom: 1px dashed var(--fg-dim); padding: 10px 0; }
+.rule-entry .name { color: var(--fg-bright); font-size: 20px; }
+.rule-entry .sig { color: var(--fg-dim); font-size: 16px; }
+
+.hidden { display: none !important; }
+
+.kbd { border: 1px solid var(--fg-dim); padding: 1px 5px; font-size: 15px; color: var(--fg-dim); }
+
+textarea { min-height: 80px; font-size: 17px; }
+
+::selection { background: var(--fg); color: var(--bg); }
+</style>
+</head>
+<body>
+
+<div id="boot">
+<div class="line bright" style="font-size:28px;">VAULT-VIB 3000 MODEL 7A MAINTENANCE TERMINAL</div>
+<div class="line dim">ROBCO INDUSTRIES (TM) UNIFIED OPERATING SYSTEM</div>
+<div class="line dim">COPYRIGHT 2075-2287 ROBCO INDUSTRIES</div>
+<div class="line dim">-Server 1-</div>
+<div class="line">&nbsp;</div>
+<div class="line">&gt; BIOS check .......................... [OK]</div>
+<div class="line">&gt; Memory test ......................... [OK]</div>
+<div class="line">&gt; Loading 53-NORTH diagnostic rulebook . [OK]</div>
+<div class="line">&gt; Parsing SKF Enlight taxonomy ........ [OK]</div>
+<div class="line">&gt; Brain jar fluid levels .............. [NOMINAL]</div>
+<div class="line">&gt; Authenticating VAULT DWELLER KURT ... [OK]</div>
+<div class="line">&gt; Authenticating OVERSEER KYLE ........ [OK]</div>
+<div class="line">&gt; Scanning for bearing demons ......... [NONE DETECTED]</div>
+<div class="line">&nbsp;</div>
+<div class="line warn">*burp*  WUBBA LUBBA DUB DUB, MORTY — I MEAN KURT</div>
+<div class="line">&nbsp;</div>
+<div class="line bright">&gt; READY. PRESS ANY KEY TO ENTER TERMINAL.</div>
+<div class="line dim">&gt; _</div>
+</div>
+
+<div id="app">
+<header>
+<div>
+<h1 class="glow flicker">VAULT-VIB</h1>
+<div class="sub">KURT &amp; KYLE VIBRATION ANALYSIS TERMINAL &mdash; OFFLINE MODE</div>
+</div>
+<div class="userbar dim">
+OPERATOR: <select id="operator" style="width:auto;"><option>KURT</option><option>KYLE</option></select>
+&nbsp;| THEME: <button id="theme-btn" style="padding:2px 10px;">AMBER</button>
+</div>
+</header>
+
+<nav>
+<button data-tab="new" class="active">&gt; NEW ANALYSIS</button>
+<button data-tab="history">&gt; HISTORY</button>
+<button data-tab="rulebook">&gt; RULEBOOK</button>
+<button data-tab="about">&gt; ABOUT</button>
+</nav>
+
+<section id="tab-new">
+
+<div class="panel">
+<h2>01 &mdash; MACHINE CONTEXT</h2>
+<div class="grid g3">
+<div><label>ASSET NAME / ID</label><input id="asset_name" placeholder="e.g. PMP-07 DE"></div>
+<div><label>MACHINE TYPE</label>
+<select id="machine_type">
+<option value="motor">Electric motor</option>
+<option value="pump">Pump (centrifugal)</option>
+<option value="pump_overhung">Pump (close-coupled / overhung)</option>
+<option value="fan_axial">Fan (axial)</option>
+<option value="fan_centrifugal">Fan (centrifugal)</option>
+<option value="compressor">Compressor</option>
+<option value="gearbox">Gearbox</option>
+<option value="belt_drive">Belt-driven machine</option>
+<option value="other">Other / unsure</option>
+</select></div>
+<div><label>RUNNING SPEED (RPM)</label><input id="rpm" type="number" placeholder="1470"></div>
+</div>
+<div class="grid g3" style="margin-top:10px;">
+<div><label>LINE FREQUENCY (Hz)</label>
+<select id="line_freq"><option value="50">50 Hz (UK/EU)</option><option value="60">60 Hz (US)</option><option value="0">N/A (not a motor)</option></select></div>
+<div><label>CRITICALITY</label>
+<select id="criticality"><option>LOW</option><option selected>MEDIUM</option><option>HIGH</option><option>CRITICAL</option></select></div>
+<div><label>JOURNAL BEARINGS?</label>
+<select id="bearing_type"><option value="rolling">Rolling element</option><option value="journal">Journal / sleeve</option><option value="unknown">Unknown</option></select></div>
+</div>
+</div>
+
+<div class="panel">
+<h2>02 &mdash; SPECTRAL FEATURES OBSERVED</h2>
+<div class="dim" style="margin-bottom:10px;">Tick every feature visible in the Enlight spectrum. Be honest &mdash; over-ticking fools the diagnosis.</div>
+
+<div class="group-title">SYNCHRONOUS PEAKS (running-speed multiples)</div>
+<div class="feature-grid" id="fg-sync"></div>
+
+<div class="group-title">DIRECTION DOMINANCE</div>
+<div class="feature-grid" id="fg-dir"></div>
+
+<div class="group-title">HARMONICS &amp; SUBHARMONICS</div>
+<div class="feature-grid" id="fg-harm"></div>
+
+<div class="group-title">NON-SYNCHRONOUS &amp; ELECTRICAL</div>
+<div class="feature-grid" id="fg-nonsync"></div>
+
+<div class="group-title">NOISE / BROADBAND / DATA QUALITY</div>
+<div class="feature-grid" id="fg-noise"></div>
+
+<div class="group-title">BELT / GEAR / BEARING SPECIFICS</div>
+<div class="feature-grid" id="fg-special"></div>
+
+<div style="margin-top:14px;">
+<label>FREE-TEXT OBSERVATION (optional)</label>
+<textarea id="notes" placeholder="Anything the checkboxes don't cover &mdash; phase readings, audible symptoms, recent events, overall trend direction..."></textarea>
+</div>
+</div>
+
+<div style="display:flex; gap:12px; margin-bottom:24px; flex-wrap:wrap;">
+<button class="primary" id="diagnose-btn" style="font-size:22px; padding:10px 24px;">&gt;&gt; RUN DIAGNOSIS &lt;&lt;</button>
+<button id="clear-btn">CLEAR FORM</button>
+<button id="demo-btn">LOAD DEMO DATA</button>
+</div>
+
+<div id="results"></div>
+
+</section>
+
+<section id="tab-history" class="hidden">
+<div class="panel">
+<h2>&gt; DIAGNOSTIC HISTORY</h2>
+<div class="dim" id="history-count">Loading...</div>
+<div id="history-list" style="margin-top:12px;"></div>
+<div style="margin-top:16px;"><button class="danger" id="clear-history">PURGE ALL HISTORY</button></div>
+</div>
+</section>
+
+<section id="tab-rulebook" class="hidden">
+<div class="panel">
+<h2>&gt; 53-NORTH DIAGNOSTIC RULEBOOK</h2>
+<div class="dim">The faults VAULT-VIB can recognise. Each rule fires when its signature features are present.</div>
+<div id="rulebook-list" style="margin-top:12px;"></div>
+</div>
+</section>
+
+<section id="tab-about" class="hidden">
+<div class="panel">
+<h2>&gt; ABOUT THIS TERMINAL</h2>
+<div>VAULT-VIB 3000 is an offline vibration-analysis assistant built for Kurt &amp; Kyle. It reads fault signatures against the 53 North diagnostic guide and the SKF Enlight fault taxonomy, then outputs recommendations you can paste straight into Enlight as a fault report.</div>
+
+<h3>WORKFLOW</h3>
+<ol class="tight">
+<li>Walk the route with the QuickCollect sensor, upload to Enlight Centre as normal.</li>
+<li>Open the spectrum in Enlight's <span class="bright">Analyze</span> panel.</li>
+<li>Open VAULT-VIB, enter machine context, tick off what you see in the spectrum.</li>
+<li>Run diagnosis &mdash; review ranked faults, severity, and recommended actions.</li>
+<li>Copy the Enlight-ready report (bottom of results) into Enlight's <span class="bright">Reports</span> panel.</li>
+</ol>
+
+<h3>OFFLINE MODE</h3>
+<div>All diagnosis runs locally in your browser. No data leaves this machine. History is saved locally per-browser.</div>
+
+<h3>AI MODE (FUTURE)</h3>
+<div>When you're ready to plug in Claude for trickier calls, search this file for <span class="bright">CLAUDE_HOOK</span> &mdash; the integration point is marked and documented inline.</div>
+
+<h3>LIMITATIONS &mdash; READ THIS, KYLE</h3>
+<ul class="tight">
+<li>Garbage in, garbage out. If you tick "high 1X axial" when you really saw high 1X radial, it'll happily diagnose the wrong fault.</li>
+<li>The engine ranks <span class="bright">possibilities</span>, not truths. Always confirm with the recommended tests before swinging spanners.</li>
+<li>For safety-critical machines, second-opinion from a qualified Cat II/III analyst is non-negotiable.</li>
+<li>Bearing-specific frequencies (BPI/BPO/FT/BS) aren't calculated here &mdash; if the Enlight bearing database flags a specific defect frequency, trust that.</li>
+</ul>
+
+<h3>CREDITS</h3>
+<div class="dim">Diagnostic rules adapted from the 53 North Advanced Diagnostics reference. Fault severity and taxonomy mapped to SKF Enlight Centre Revision F. Pip-Boy aesthetic stolen lovingly from Bethesda. Snark courtesy of the C-137 dimension.</div>
+</div>
+</section>
+
+</div>
+
+<div class="status-bar">
+<span>STATUS: <span id="status-text" class="bright">IDLE</span></span>
+<span id="status-ops">OPERATOR: KURT | RULES LOADED: <span id="rules-count">0</span> | MODE: OFFLINE</span>
+</div>
+
+<script>
+const FEATURES = {
+  sync: [
+    ['p1x_v', 'High 1X in radial VERTICAL'],
+    ['p1x_h', 'High 1X in radial HORIZONTAL'],
+    ['p1x_a', 'High 1X in AXIAL'],
+    ['p2x_r', 'High 2X in RADIAL'],
+    ['p2x_a', '2X in AXIAL (smaller than 1X ax)'],
+    ['p3x_r', '3X peak in RADIAL'],
+    ['p3x_a', '3X peak in AXIAL'],
+    ['p2x_gt_1x', '2X is HIGHER than 1X (radial)'],
+  ],
+  dir: [
+    ['dir_h_gt_v', '1X horizontal MUCH > 1X vertical'],
+    ['dir_v_ge_h', '1X vertical equal to or > 1X horizontal'],
+    ['dir_axial_strong', 'Axial vibration clearly > radial'],
+    ['phase_180_axial', 'Phase 180° across coupling (axial)'],
+    ['phase_inphase_v', 'Phase in-phase on both bearings (radial)'],
+  ],
+  harm: [
+    ['harm_many', 'Many harmonics of 1X (3X, 4X, 5X+ visible)'],
+    ['harm_1_2_3', 'Harmonics limited to 1X, 2X, 3X only'],
+    ['sub_half', 'Half-order (0.5X) subharmonic present'],
+    ['sub_third', 'Third-order (0.33X) subharmonic present'],
+    ['oil_whirl_band', 'Peak at 0.38&ndash;0.48X (sub-synchronous)'],
+  ],
+  nonsync: [
+    ['p_2xlf', 'Peak at 2&times;line freq (100 or 120 Hz)'],
+    ['ppf_sb_1x', 'Pole-pass sidebands around 1X'],
+    ['ppf_sb_2xlf', 'Pole-pass sidebands around 2&times;LF'],
+    ['ppf_sb_harmonics', 'Pole-pass sidebands around 1X HARMONICS (2X, 3X...)'],
+    ['rbf_peak', 'Rotor-bar-pass frequency peak with 2&times;LF sidebands'],
+    ['nonsync_harm', 'Non-synchronous peak WITH harmonics (e.g. 3.9X, 7.8X)'],
+    ['nonsync_single', 'Isolated non-synchronous peak (no harmonics)'],
+  ],
+  noise: [
+    ['ski_slope', 'Ski-slope: decays from low freq (bad data indicator)'],
+    ['high_noise_floor', 'Raised noise floor at high freq (saturation)'],
+    ['hump_one_dir', 'Broad "hump" in spectrum, ONE direction only'],
+    ['random_low', 'Random low-freq energy (50&ndash;2000 CPM)'],
+    ['hf_hash', 'High-frequency hash / random noise hump (cavitation)'],
+  ],
+  special: [
+    ['belt_rate', 'Belt-rate peak (fractional, usually 2BR strongest)'],
+    ['gm_elevated', 'Gear-mesh frequency peak clearly elevated'],
+    ['gm_sb_1x', '1X sidebands around gear-mesh frequency'],
+    ['gm_harmonics', 'Gear-mesh peak AND its harmonics (2GM, 3GM)'],
+    ['gear_nat_freq', 'Gear natural-frequency peak excited (broad-base)'],
+    ['tw_one_big_pulse', 'Time-waveform: one pulse per rev much different'],
+    ['vane_blade_pass', 'Vane-pass / blade-pass peak (N &times; RPM) elevated'],
+    ['bearing_defect_freq', 'Enlight flagged a bearing defect freq (BPI/BPO/FT/BS)'],
+  ]
+};
+
+const RULES = [
+  {
+    id: 'ski_slope', name: 'Bad data — ski slope / sensor issue',
+    enlight: 'Data Quality — Transducer', cat: 'data',
+    required: ['ski_slope'], supporting: ['high_noise_floor'], negative: [],
+    sev: 'data',
+    actions: [
+      'STOP. Do not diagnose a fault from this spectrum.',
+      'Check sensor mounting — re-seat, re-magnet, verify cable.',
+      'Re-measure and compare. If still present, swap sensor.',
+      'Verify surface temperature (hot/cold shocks cause this).'
+    ],
+    tests: ['Tap-test the sensor mount', 'Collect on a known-good point for sanity check'],
+    quip: "*burp* this data is bad and you should feel bad. Fix the sensor before you fix the machine."
+  },
+  {
+    id: 'static_imbalance', name: 'Static imbalance',
+    enlight: 'Imbalance — Static', cat: 'mech',
+    required: ['p1x_v', 'p1x_h'],
+    supporting: ['phase_inphase_v', 'dir_v_ge_h'],
+    negative: ['dir_axial_strong', 'p2x_gt_1x', 'harm_many', 'dir_h_gt_v'],
+    sev: 'moderate',
+    actions: [
+      'Schedule single-plane balance — field or workshop depending on access.',
+      'Before balancing, rule out looseness (1X H>>V) and eccentric sheaves (belt-driven only).',
+      'Inspect impeller/fan blades for product build-up, erosion, or missing material.'
+    ],
+    tests: [
+      'Compare 1X phase at both bearings — should be in-phase for pure static imbalance.',
+      'For belt drives: remove belts and re-measure. 1X drops → eccentric sheave, not imbalance.'
+    ],
+    quip: "Classic. Heavy spot's doing laps. Stick a bit of weight on the opposite side and stop complaining."
+  },
+  {
+    id: 'overhung_imbalance', name: 'Overhung imbalance',
+    enlight: 'Imbalance — Overhung', cat: 'mech',
+    required: ['p1x_a'],
+    supporting: ['p1x_v', 'p1x_h', 'dir_axial_strong'],
+    negative: ['p2x_gt_1x', 'harm_many', 'p3x_a'],
+    sev: 'moderate',
+    machineBoost: { pump_overhung: 0.15, fan_axial: 0.15 },
+    actions: [
+      'Two-plane balance likely needed — overhung rotors typically have static + couple components.',
+      'Inspect impeller/blade condition — overhung fans especially get product build-up.',
+      'Verify shaft straightness before balancing (bent shaft mimics this).'
+    ],
+    tests: [
+      'Phase: axial at opposite bearings — roughly in-phase for pure imbalance, 180° for bent shaft.',
+      'Check 2X and 3X axial — if elevated too, suspect cocked bearing over imbalance.'
+    ],
+    quip: "Overhung rotor's wobbling like Jerry on ice. Balance it — but check for a bent shaft first, it's the obvious impostor."
+  },
+  {
+    id: 'structural_looseness', name: 'Structural / foundation looseness',
+    enlight: 'Looseness — Structural', cat: 'mech',
+    required: ['dir_h_gt_v'],
+    supporting: ['p1x_h', 'harm_1_2_3'],
+    negative: ['dir_axial_strong'],
+    sev: 'moderate',
+    actions: [
+      'Inspect hold-down bolts — torque check, look for cracked washers or elongated holes.',
+      'Inspect baseplate and grout for cracks, voids, or corrosion.',
+      'Verify soft-foot — shim as needed after tightening bolts in correct sequence.'
+    ],
+    tests: [
+      'Phase: 180° between machine foot and baseplate in vertical = confirmed.',
+      'Measure 1X H/V ratio: >2:1 strongly suggests looseness over pure imbalance.'
+    ],
+    quip: "Machine's dancing more than the base. Check the bolts before you accuse the rotor."
+  },
+  {
+    id: 'parallel_misalignment', name: 'Parallel (offset) misalignment',
+    enlight: 'Misalignment — Parallel', cat: 'mech',
+    required: ['p2x_r'],
+    supporting: ['p2x_gt_1x', 'p1x_v', 'p1x_h'],
+    negative: ['dir_axial_strong', 'harm_many', 'p1x_a'],
+    sev: 'moderate',
+    actions: [
+      'Dial-gauge or laser alignment check at coupling — both planes.',
+      'Check for pipe strain (pumps), thermal growth (hot machines), baseplate distortion.',
+      'Re-align to manufacturer tolerance with machine at operating temp if possible.'
+    ],
+    tests: [
+      'Measure 2X vs 1X radial — 2X > 1X is classic parallel misalignment.',
+      'Check axial — if axial is also high, expect angular component too (mixed misalignment).'
+    ],
+    quip: "Shafts are parallel but not coincident. Looks stupid, vibrates stupid. Laser-align and move on."
+  },
+  {
+    id: 'angular_misalignment', name: 'Angular misalignment',
+    enlight: 'Misalignment — Angular', cat: 'mech',
+    required: ['p1x_a'],
+    supporting: ['p2x_a', 'dir_axial_strong', 'phase_180_axial'],
+    negative: ['p2x_gt_1x'],
+    sev: 'moderate',
+    actions: [
+      'Full alignment check — angular component indicates cocked coupling or bent shaft.',
+      'Inspect coupling for wear, non-parallel flange faces.',
+      'Verify coupling spacer length and condition (if applicable).'
+    ],
+    tests: [
+      'Axial phase across coupling: 180° out-of-phase = confirmed angular misalignment.',
+      'Check 1X and 2X axial — presence of both is the signature.'
+    ],
+    quip: "Shafts meet at an angle like an awkward handshake. Fix the angle."
+  },
+  {
+    id: 'rotating_looseness', name: 'Rotating looseness (bearing clearance)',
+    enlight: 'Looseness — Rotating', cat: 'mech',
+    required: ['harm_many'],
+    supporting: ['p1x_v', 'p1x_h', 'sub_half', 'sub_third'],
+    negative: [],
+    sev: 'moderate',
+    actions: [
+      'Excessive bearing clearance suspected — plan bearing inspection/replacement.',
+      'If journal bearings: measure clearance against manufacturer spec. Half-order components = severe.',
+      'Check housing bore wear and shaft journal wear.'
+    ],
+    tests: [
+      'Count harmonics: 3+ harmonics = looseness. 0.5X harmonics = severe, act sooner.',
+      'Sleeve-bearing machine? Compare V vs H — V usually higher for internal looseness.'
+    ],
+    quip: "Spectrum looks like a comb. That's loose. Plan the bearing change before it plans itself at 3am on a Sunday."
+  },
+  {
+    id: 'pedestal_looseness', name: 'Pedestal looseness',
+    enlight: 'Looseness — Pedestal', cat: 'mech',
+    required: ['p1x_v', 'p2x_r', 'p3x_r'],
+    supporting: ['harm_1_2_3'],
+    negative: ['harm_many'],
+    sev: 'moderate',
+    actions: [
+      'Inspect pedestal-to-baseplate bolts — torque check and look for fretting.',
+      'Check for a 0.5X peak — if present, severity jumps to Severe.',
+      'Dial-check between bearing housing and pedestal for relative motion.'
+    ],
+    tests: ['Phase: 180° between bearing housing and pedestal = confirmed.'],
+    quip: "Pedestal and baseplate aren't friends anymore. Therapy, or hex keys. Hex keys are faster."
+  },
+  {
+    id: 'bent_shaft', name: 'Bent shaft',
+    enlight: 'Bent Shaft', cat: 'mech',
+    required: ['p1x_a'],
+    supporting: ['dir_axial_strong', 'phase_180_axial', 'p2x_a'],
+    negative: ['p2x_gt_1x', 'p3x_a'],
+    sev: 'moderate',
+    machineBoost: { motor: 0.05 },
+    actions: [
+      'Dial-indicate shaft runout at bearing journals and coupling hub.',
+      'Distinguish from overhung imbalance via axial phase readings at opposite ends.',
+      'If confirmed bent, shaft straightening or replacement required — do NOT try to balance out a bend.'
+    ],
+    tests: [
+      'Phase: 1X axial 180° out-of-phase at opposite ends of the same component = bent shaft.',
+      '2X axial present with bend near coupling; 1X axial dominant if bend near centre.'
+    ],
+    quip: "Straighten the shaft. You cannot balance your way out of this — Morty learned that the hard way."
+  },
+  {
+    id: 'coupling_wear', name: 'Coupling wear',
+    enlight: 'Coupling — Wear', cat: 'mech',
+    required: ['p1x_a', 'p2x_r'],
+    supporting: ['harm_1_2_3'],
+    negative: [],
+    sev: 'suspect',
+    actions: [
+      'Inspect coupling — elastomer condition, flange face parallelism, bolt condition.',
+      'Worn coupling can mimic misalignment AND looseness — replace before chasing other ghosts.'
+    ],
+    tests: ['Visual inspection at stop. Feel for play between driving and driven halves.'],
+    quip: "Coupling's cosplaying three other faults at once. Change it before you drive yourself mad."
+  },
+  {
+    id: 'cocked_bearing', name: 'Cocked bearing',
+    enlight: 'Cocked Bearing', cat: 'mech',
+    required: ['p1x_a', 'p2x_a', 'p3x_a'],
+    supporting: ['dir_axial_strong'],
+    negative: [],
+    sev: 'moderate',
+    actions: [
+      'Strip and re-seat bearing with correct fit and squareness to shaft.',
+      'Inspect shaft shoulder and housing bore for squareness and burrs.',
+      'Use bearing heater / induction heater for correct fitting, not hammers.'
+    ],
+    tests: ['Presence of 2X AND 3X axial distinguishes cocked bearing from overhung imbalance.'],
+    quip: "Bearing's wonky. Someone fitted it with a bigger hammer than brain. Re-seat properly."
+  },
+  {
+    id: 'worn_belts', name: 'Worn or loose belts',
+    enlight: 'Belts — Worn/Loose', cat: 'mech',
+    required: ['belt_rate'],
+    supporting: [],
+    negative: [],
+    sev: 'suspect',
+    machineBoost: { belt_drive: 0.1 },
+    actions: [
+      'Inspect belts for cracking, glazing, missing chunks.',
+      'Check tension against manufacturer spec.',
+      'Replace as a matched set — never mix old and new belts.'
+    ],
+    tests: ['Belt rate is always less than either sheave RPM — verify the fractional peak is the belt rate, not a bearing defect.'],
+    quip: "Belts are knackered. Swap them — as a set, you animal, don't mix old and new."
+  },
+  {
+    id: 'eccentric_sheave', name: 'Eccentric sheave / pulley',
+    enlight: 'Sheave — Eccentric', cat: 'mech',
+    required: ['p1x_h'],
+    supporting: [],
+    negative: ['harm_many', 'dir_axial_strong'],
+    sev: 'suspect',
+    machineBoost: { belt_drive: 0.2 },
+    actions: [
+      'Dial-indicate sheave runout at stop — replace if outside spec.',
+      'Best test: remove belts and re-measure — 1X drops significantly = eccentric sheave confirmed.',
+      'Also check for bent shaft on driver/driven before replacing.'
+    ],
+    tests: ['Remove belts, re-run. If 1X drops sharply, sheave is the culprit, not imbalance.'],
+    quip: "Pulley's out of round. Belt-drive looks like imbalance but isn't. Easy mistake, don't make it."
+  },
+  {
+    id: 'misaligned_sheaves', name: 'Misaligned sheaves',
+    enlight: 'Sheaves — Misaligned', cat: 'mech',
+    required: ['p1x_a'],
+    supporting: ['dir_axial_strong', 'belt_rate'],
+    negative: ['p2x_a', 'harm_many'],
+    sev: 'suspect',
+    machineBoost: { belt_drive: 0.2 },
+    actions: [
+      'Laser sheave alignment tool, or at worst a straightedge across the faces.',
+      'Check both parallel and angular sheave offset.',
+      'Accelerated belt wear is the usual tell at stop.'
+    ],
+    tests: ['Inspect belts for uneven wear pattern side-to-side.'],
+    quip: "Sheaves aren't parallel. Straightedge, adjust, done. Don't over-engineer this one."
+  },
+  {
+    id: 'oil_whirl', name: 'Oil whirl (journal bearing)',
+    enlight: 'Journal Bearing — Oil Whirl', cat: 'mech',
+    required: ['oil_whirl_band'],
+    supporting: [],
+    negative: [],
+    sev: 'severe',
+    machineBoost: { compressor: 0.05 },
+    actions: [
+      'Journal bearing instability — this can escalate to oil whip which is destructive.',
+      'Check oil viscosity vs spec, oil temperature, and supply pressure.',
+      'Inspect bearing clearance — excessive clearance is the usual cause.',
+      'Verify radial load — lightly loaded journal bearings are prone to whirl.'
+    ],
+    tests: [
+      'Peak NEVER exactly at 0.5X — always a bit below. If exactly 0.5X, it is sub-synchronous looseness, not whirl.',
+      'Check oil temp and pressure trends before stripping the bearing.'
+    ],
+    quip: "Oil whirl. This one escalates. Don't sleep on it or the journal goes from bearing to paperweight."
+  },
+  {
+    id: 'resonance', name: 'Structural resonance',
+    enlight: 'Resonance', cat: 'mech',
+    required: ['hump_one_dir'],
+    supporting: [],
+    negative: [],
+    sev: 'moderate',
+    actions: [
+      'Bump-test the structure at stop to identify natural frequencies.',
+      'If operating speed is near a natural frequency, change speed, add mass, add stiffness, or add damping.',
+      'Document so future speed changes don\'t blunder back into the same resonance.'
+    ],
+    tests: ['Vary speed ±10%. If amplitude drops significantly, resonance confirmed.'],
+    quip: "Structure's singing. Change the note or shore up the instrument."
+  },
+  {
+    id: 'cavitation', name: 'Cavitation',
+    enlight: 'Cavitation', cat: 'process',
+    required: ['hf_hash'],
+    supporting: ['vane_blade_pass'],
+    negative: [],
+    sev: 'moderate',
+    machineBoost: { pump: 0.15, pump_overhung: 0.15 },
+    actions: [
+      'Check suction conditions: NPSH available vs required, suction strainer, valve position, tank level.',
+      'Listen to the pump — cavitation sounds like gravel.',
+      'Prolonged cavitation destroys impellers — resolve now, not later.'
+    ],
+    tests: ['Throttle discharge briefly and listen — if gravel-noise reduces, cavitation confirmed. Do NOT run long like this.'],
+    quip: "Pump's eating gravel. Fix suction conditions or buy a new impeller in six weeks."
+  },
+  {
+    id: 'flow_turbulence', name: 'Flow turbulence',
+    enlight: 'Flow Turbulence', cat: 'process',
+    required: ['random_low'],
+    supporting: [],
+    negative: [],
+    sev: 'suspect',
+    machineBoost: { fan_centrifugal: 0.1, fan_axial: 0.1, pump: 0.05 },
+    actions: [
+      'Inspect ductwork / pipework for sharp bends, partially-closed dampers, obstructions.',
+      'Typically nuisance not machine-damaging — but long term it erodes and fatigues.',
+    ],
+    tests: ['Change flow conditions (damper/valve) and re-measure. Amplitude shift = turbulence confirmed.'],
+    quip: "Just turbulence. Annoying, not urgent. Tell the process guys."
+  },
+  {
+    id: 'vane_pass', name: 'Vane / blade pass issue',
+    enlight: 'Vane Pass', cat: 'process',
+    required: ['vane_blade_pass'],
+    supporting: [],
+    negative: [],
+    sev: 'suspect',
+    machineBoost: { pump: 0.1, fan_centrifugal: 0.1, compressor: 0.1 },
+    actions: [
+      'Check clearance between impeller/rotor vanes and stationary diffusers (cutwater gap).',
+      'Inspect for debris, obstruction, or sharp bend near the discharge.',
+      'A peak at vane-pass is normal — elevation above baseline is the concern.'
+    ],
+    tests: ['Trend vane-pass amplitude over time. Rising trend = developing problem.'],
+    quip: "Vanes are unhappy with their gap. Check the cutwater clearance."
+  },
+  {
+    id: 'stator_soft_foot', name: 'Stator eccentricity / soft foot',
+    enlight: 'Stator Eccentricity / Soft Foot', cat: 'elec',
+    required: ['p_2xlf'],
+    supporting: [],
+    negative: ['ppf_sb_1x', 'ppf_sb_2xlf'],
+    sev: 'moderate',
+    machineBoost: { motor: 0.2 },
+    actions: [
+      'Soft-foot check: loosen each foot bolt one at a time at stop — measure rise. >0.05mm suspect.',
+      'Distortion-free mounting is essential for motors — shim properly.',
+      'If soft foot is clean, suspect genuine stator distortion or bore eccentricity — motor shop job.'
+    ],
+    tests: ['2xLF with NO pole-pass sidebands = stator problem or soft foot. With sidebands = rotor problem.'],
+    quip: "Motor's pulled tight against itself. Usually soft foot. Shim it before blaming the wind."
+  },
+  {
+    id: 'rotor_eccentricity', name: 'Rotor eccentricity',
+    enlight: 'Rotor Eccentricity', cat: 'elec',
+    required: ['p_2xlf', 'ppf_sb_1x'],
+    supporting: ['ppf_sb_2xlf'],
+    negative: [],
+    sev: 'moderate',
+    machineBoost: { motor: 0.2 },
+    actions: [
+      'Motor shop job — cannot be fixed in-situ.',
+      'Rotor bore / stator bore concentricity check required.',
+      'Plan outage and replacement/repair — will get worse, not better.'
+    ],
+    tests: ['Pole-pass sidebands around BOTH 1X and 2xLF = classic rotor eccentricity signature.'],
+    quip: "Rotor's not concentric with the stator. Motor shop. Don't try to fix it with a wrench and optimism."
+  },
+  {
+    id: 'cracked_rotor_bars', name: 'Cracked / broken rotor bars',
+    enlight: 'Rotor Bars — Cracked', cat: 'elec',
+    required: ['ppf_sb_harmonics'],
+    supporting: ['ppf_sb_1x'],
+    negative: [],
+    sev: 'severe',
+    machineBoost: { motor: 0.2 },
+    actions: [
+      'Motor current signature analysis (MCSA) strongly recommended to confirm.',
+      'Broken rotor bars will cascade — plan rewind or replacement urgently.',
+      'Beating sound at twice slip frequency is audible confirmation.'
+    ],
+    tests: ['Pole-pass sidebands around 1X AND its harmonics (2X, 3X, 4X) = bars are going.'],
+    quip: "Rotor bars are cracking. That\u2019s expensive. Get motor current analysis on it and plan a rewind."
+  },
+  {
+    id: 'loose_rotor_bars', name: 'Loose rotor bars',
+    enlight: 'Rotor Bars — Loose', cat: 'elec',
+    required: ['rbf_peak'],
+    supporting: [],
+    negative: [],
+    sev: 'severe',
+    machineBoost: { motor: 0.2 },
+    actions: [
+      'High-frequency peak with 2xLF sidebands — rotor bar pass frequency.',
+      'Motor repair shop to verify and re-braze / replace bars.',
+      'Treat as urgent — loose bars lead to broken bars.'
+    ],
+    tests: ['Even without knowing bar count, 2xLF sidebands on any high-freq peak = this fault.'],
+    quip: "Bars are loose. Not a field fix. Motor shop. No arguments."
+  },
+  {
+    id: 'rolling_element_bearing', name: 'Rolling-element bearing defect',
+    enlight: 'Bearing — Rolling Element', cat: 'mech',
+    required: ['nonsync_harm'],
+    supporting: ['bearing_defect_freq'],
+    negative: [],
+    sev: 'moderate',
+    actions: [
+      'If Enlight flagged a specific BPI/BPO/FT/BS frequency — trust that, it\u2019s the specific defect.',
+      'Use envelope/demodulation (SKF "gE" or equivalent) to catch early-stage bearing faults.',
+      'Plan bearing replacement. Track amplitude trend — accelerating trend = plan sooner.',
+      'Correct mounting, lubrication, and loading on replacement to avoid repeat.'
+    ],
+    tests: [
+      'Run PeakVue / envelope spectrum if available — much clearer bearing signature than velocity spectrum.',
+      'Trend overall RMS and envelope RMS together — divergence indicates bearing wear stages.'
+    ],
+    quip: "Bearing's on borrowed time. Envelope spectrum confirms. Don\u2019t let it run to failure unless you hate your weekends."
+  },
+  {
+    id: 'rotor_rub', name: 'Rotor rub',
+    enlight: 'Rotor Rub', cat: 'mech',
+    required: ['harm_many', 'sub_half'],
+    supporting: [],
+    negative: [],
+    sev: 'severe',
+    actions: [
+      'Urgent — rub indicates a clearance breach. Can destroy seals, labyrinths, or bearings fast.',
+      'Investigate thermal growth, seal condition, clearance specs.',
+      'Often excites a resonance — watch for a broad peak rising with the harmonics.'
+    ],
+    tests: ['Look for resonance peak riding with the 1X harmonics — classic rub signature.'],
+    quip: "Something's touching that shouldn't. Pull it before you chew through a seal."
+  },
+  {
+    id: 'gear_wear', name: 'Gear tooth wear',
+    enlight: 'Gear — Tooth Wear', cat: 'mech',
+    required: ['gm_sb_1x'],
+    supporting: ['gear_nat_freq', 'gm_elevated'],
+    negative: [],
+    sev: 'moderate',
+    machineBoost: { gearbox: 0.2 },
+    actions: [
+      'Plan gearbox inspection — identify worn gear from sideband spacing (1X of offending shaft).',
+      'Oil analysis — wear particle count and ferrography trend.',
+      'Replace worn gear; root-cause the wear (alignment, load, lubrication).'
+    ],
+    tests: ['Sideband spacing tells you WHICH gear — matches 1X of the worn gear\'s shaft.'],
+    quip: "Teeth are wearing. Check the sideband spacing to pick the culprit, then plan the strip."
+  },
+  {
+    id: 'gear_misalignment', name: 'Gear misalignment',
+    enlight: 'Gear — Misalignment', cat: 'mech',
+    required: ['gm_harmonics'],
+    supporting: ['gm_sb_1x'],
+    negative: [],
+    sev: 'moderate',
+    machineBoost: { gearbox: 0.2 },
+    actions: [
+      'High GM with 2GM, 3GM present — classic misalignment signature.',
+      'Check shaft alignment into and out of gearbox.',
+      'Internal gearbox alignment (parallelism of shafts) may require strip if external alignment is clean.'
+    ],
+    tests: ['Set Fmax high enough to see 3×GM — required to distinguish this from tooth wear.'],
+    quip: "Gears aren't lined up. Fmax up, confirm 2GM and 3GM, then sort the alignment."
+  },
+  {
+    id: 'broken_tooth', name: 'Cracked / broken gear tooth',
+    enlight: 'Gear — Cracked/Broken Tooth', cat: 'mech',
+    required: ['tw_one_big_pulse'],
+    supporting: ['gear_nat_freq', 'gm_sb_1x'],
+    negative: [],
+    sev: 'severe',
+    machineBoost: { gearbox: 0.2 },
+    actions: [
+      'URGENT. One pulse per revolution much different from the rest = tooth failure.',
+      'Stop the machine or de-rate immediately. Running a cracked tooth catastrophises fast.',
+      'Gearbox strip and tooth replacement / gear swap.'
+    ],
+    tests: ['Time waveform is the gold test — count pulses per rev, identify the outlier.'],
+    quip: "One tooth is broken or cracking. Shut it down. This isn\u2019t a \"watch and see\" situation, Kyle."
+  },
+  {
+    id: 'external_noise', name: 'External noise (not this machine)',
+    enlight: 'External Noise', cat: 'data',
+    required: ['nonsync_single'],
+    supporting: [],
+    negative: ['nonsync_harm'],
+    sev: 'data',
+    actions: [
+      'Before blaming this machine: stop it (or change speed) and re-measure. Peak still there = not this machine.',
+      'Check nearby running equipment at the same frequency.',
+      'Don\'t ignore entirely — neighbouring machine issues can brinell your bearings during downtime.'
+    ],
+    tests: ['Stop-test is the definitive check. 30 seconds of downtime saves a day of chasing ghosts.'],
+    quip: "Peak's probably from next door. Stop the machine, re-measure, confirm. Detective work pays."
+  }
+];
+
+const STATE = {
+  features: new Set(),
+  history: [],
+  currentResult: null
+};
+
+function el(sel) { return document.querySelector(sel); }
+function els(sel) { return document.querySelectorAll(sel); }
+
+function buildFeatureGroup(groupKey, containerId) {
+  const c = el('#' + containerId);
+  c.innerHTML = FEATURES[groupKey].map(f =>
+    `<label><input type="checkbox" data-f="${f[0]}"><span>${f[1]}</span></label>`
+  ).join('');
+}
+
+function scoreRule(rule, features, machineType) {
+  const req = rule.required || [];
+  const sup = rule.supporting || [];
+  const neg = rule.negative || [];
+  const reqMet = req.filter(f => features.has(f)).length;
+  if (req.length && reqMet < req.length) return 0;
+  let score = req.length ? 0.55 : 0.3;
+  score += 0.08 * sup.filter(f => features.has(f)).length;
+  score -= 0.18 * neg.filter(f => features.has(f)).length;
+  if (rule.machineBoost && rule.machineBoost[machineType]) score += rule.machineBoost[machineType];
+  score = Math.max(0, Math.min(1, score));
+  return score;
+}
+
+function runDiagnosis() {
+  const features = new Set();
+  els('.feature-grid input[type=checkbox]:checked').forEach(cb => features.add(cb.dataset.f));
+  STATE.features = features;
+
+  if (features.size === 0) {
+    el('#results').innerHTML = `<div class="panel"><div class="warn">ERROR: No features ticked. What do you want me to diagnose, the colour of the machine? Tick what you see in the spectrum and try again.</div></div>`;
+    setStatus('FAULT — NO INPUT', 'danger');
+    return;
+  }
+
+  const machineType = el('#machine_type').value;
+  const assetName = el('#asset_name').value || 'UNNAMED ASSET';
+  const rpm = el('#rpm').value;
+  const crit = el('#criticality').value;
+
+  const scored = RULES.map(r => ({
+    rule: r,
+    score: scoreRule(r, features, machineType)
+  })).filter(x => x.score > 0).sort((a, b) => b.score - a.score);
+
+  if (scored.length === 0) {
+    el('#results').innerHTML = `<div class="panel"><div class="warn">NO MATCH IN RULEBOOK.<br>The features you ticked don't match any known signature in the 53 North rulebook as-loaded. Possibilities: (a) the data is bad — re-measure. (b) it's a fault not in the current rulebook — phone a friend. (c) you ticked contradictory features — review and try again.</div></div>`;
+    setStatus('NO MATCH', 'warn');
+    return;
+  }
+
+  const top = scored.slice(0, 5);
+  const hasData = scored.some(s => s.rule.cat === 'data' && s.score > 0.5);
+
+  let html = '';
+  if (hasData) {
+    html += `<div class="panel" style="border-color: var(--warn);"><h2 class="warn">&gt; DATA QUALITY WARNING</h2>One or more of your ticked features indicates BAD DATA, not a fault. Resolve the data-quality issue before trusting any diagnosis below.</div>`;
+  }
+
+  html += `<div class="panel"><h2>&gt; DIAGNOSIS RESULTS &mdash; ${escapeHtml(assetName)}</h2>`;
+  html += `<div class="dim">Machine: ${machineType.replace(/_/g,' ')} | RPM: ${rpm || '?'} | Criticality: ${crit} | Features: ${features.size}</div></div>`;
+
+  top.forEach((s, i) => {
+    const conf = Math.round(s.score * 100);
+    const sevClass = s.rule.sev === 'severe' ? 'severe' : (s.rule.sev === 'moderate' ? 'moderate' : '');
+    const cardClass = i === 0 && conf >= 60 ? (sevClass || 'high') : '';
+    const rank = i === 0 ? 'MOST LIKELY' : (i === 1 ? 'POSSIBLE' : 'CONSIDER');
+    html += `<div class="result-card ${cardClass}">`;
+    html += `<div class="head"><div><span class="dim">${rank}:</span> <span class="title">${s.rule.name}</span></div>`;
+    html += `<div class="badges"><span class="badge sev-${s.rule.sev}">${(s.rule.sev||'').toUpperCase()}</span><span class="badge">CONF ${conf}%</span></div></div>`;
+    html += `<div class="bar"><div class="bar-fill ${sevClass}" style="width:${conf}%"></div></div>`;
+    html += `<div class="dim" style="font-size:15px;">ENLIGHT FAULT: ${escapeHtml(s.rule.enlight)}</div>`;
+    if (i === 0 && s.rule.quip) html += `<div class="quip">&gt; ${escapeHtml(s.rule.quip)}</div>`;
+    if (s.rule.actions && s.rule.actions.length) {
+      html += `<div><strong>RECOMMENDED ACTIONS:</strong><ul class="tight">${s.rule.actions.map(a=>`<li>${escapeHtml(a)}</li>`).join('')}</ul></div>`;
+    }
+    if (s.rule.tests && s.rule.tests.length) {
+      html += `<div style="margin-top:6px;"><strong>CONFIRMATORY TESTS:</strong><ul class="tight">${s.rule.tests.map(a=>`<li>${escapeHtml(a)}</li>`).join('')}</ul></div>`;
+    }
+    html += `</div>`;
+  });
+
+  const topRule = top[0].rule;
+  const enlightReport = buildEnlightReport(assetName, machineType, rpm, crit, topRule, top, features);
+  html += `<div class="panel"><h2>&gt; ENLIGHT-READY FAULT REPORT</h2>`;
+  html += `<div class="dim" style="margin-bottom:8px;">Copy-paste into Enlight's Reports panel &mdash; fields map to the SKF taxonomy.</div>`;
+  html += `<textarea id="enlight-out" style="min-height:260px; font-size:15px;" readonly>${escapeHtml(enlightReport)}</textarea>`;
+  html += `<div style="margin-top:10px; display:flex; gap:10px;"><button id="copy-report">COPY TO CLIPBOARD</button><button id="save-analysis" class="primary">SAVE TO HISTORY</button></div></div>`;
+
+  el('#results').innerHTML = html;
+  el('#results').scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+  STATE.currentResult = {
+    timestamp: Date.now(),
+    assetName, machineType, rpm, crit,
+    features: [...features],
+    notes: el('#notes').value,
+    top: top.map(s => ({ id: s.rule.id, name: s.rule.name, enlight: s.rule.enlight, sev: s.rule.sev, conf: Math.round(s.score*100) })),
+    report: enlightReport
+  };
+
+  el('#copy-report').onclick = () => {
+    const ta = el('#enlight-out');
+    ta.select();
+    navigator.clipboard.writeText(ta.value).then(() => {
+      el('#copy-report').textContent = 'COPIED ✓';
+      setTimeout(() => el('#copy-report').textContent = 'COPY TO CLIPBOARD', 1500);
+    });
+  };
+  el('#save-analysis').onclick = saveAnalysis;
+
+  setStatus(`DIAGNOSED — ${topRule.name.toUpperCase()}`, 'bright');
+}
+
+function buildEnlightReport(asset, machine, rpm, crit, topRule, top, features) {
+  const date = new Date().toLocaleString('en-GB');
+  const op = el('#operator').value;
+  const notes = el('#notes').value;
+  const sevMap = { severe: 'SEVERE (Unacceptable)', moderate: 'MODERATE (Unsatisfactory)', suspect: 'SUSPECT (Satisfactory)', data: 'DATA QUALITY — NOT A FAULT' };
+  let txt = '';
+  txt += `VAULT-VIB DIAGNOSTIC REPORT\n`;
+  txt += `===========================\n`;
+  txt += `Date:        ${date}\n`;
+  txt += `Operator:    ${op}\n`;
+  txt += `Asset:       ${asset}\n`;
+  txt += `Machine:     ${machine.replace(/_/g,' ')}\n`;
+  txt += `RPM:         ${rpm || 'not specified'}\n`;
+  txt += `Criticality: ${crit}\n\n`;
+  txt += `PRIMARY FAULT\n`;
+  txt += `  Fault type:    ${topRule.enlight}\n`;
+  txt += `  Severity:      ${sevMap[topRule.sev] || topRule.sev}\n`;
+  txt += `  Confidence:    ${top[0] ? top[0].score ? Math.round(top[0].score*100)+'%' : '' : ''}\n`;
+  txt += `  Observation:   See feature list below.\n\n`;
+  txt += `RECOMMENDED ACTIONS\n`;
+  (topRule.actions || []).forEach((a,i) => txt += `  ${i+1}. ${a}\n`);
+  txt += `\nCONFIRMATORY TESTS\n`;
+  (topRule.tests || []).forEach((a,i) => txt += `  - ${a}\n`);
+  if (top.length > 1) {
+    txt += `\nDIFFERENTIAL DIAGNOSIS (also consider)\n`;
+    top.slice(1).forEach(s => txt += `  - ${s.rule.name} (${Math.round(s.score*100)}% confidence, ${sevMap[s.rule.sev]})\n`);
+  }
+  txt += `\nFEATURES OBSERVED IN SPECTRUM\n`;
+  const allF = [].concat(...Object.values(FEATURES));
+  [...features].forEach(fid => {
+    const f = allF.find(x => x[0] === fid);
+    if (f) txt += `  - ${f[1].replace(/&[a-z]+;/g,'')}\n`;
+  });
+  if (notes && notes.trim()) {
+    txt += `\nOPERATOR NOTES\n${notes.trim()}\n`;
+  }
+  txt += `\n---\nReport generated by VAULT-VIB. Rules sourced from the 53 North diagnostic guide. Always confirm with physical inspection before scheduling work.\n`;
+  return txt;
+}
+
+function escapeHtml(s) {
+  if (s == null) return '';
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+async function saveAnalysis() {
+  if (!STATE.currentResult) return;
+  STATE.history.unshift(STATE.currentResult);
+  await persist();
+  el('#save-analysis').textContent = 'SAVED ✓';
+  el('#save-analysis').disabled = true;
+  setStatus('SAVED TO HISTORY', 'bright');
+}
+
+async function persist() {
+  try {
+    if (window.storage && window.storage.set) {
+      await window.storage.set('vault_vib_history', JSON.stringify(STATE.history));
+    } else if (typeof localStorage !== 'undefined') {
+      localStorage.setItem('vault_vib_history', JSON.stringify(STATE.history));
+    }
+  } catch (e) { console.warn('persist failed', e); }
+}
+
+async function loadHistory() {
+  try {
+    let raw = null;
+    if (window.storage && window.storage.get) {
+      const r = await window.storage.get('vault_vib_history');
+      raw = r ? r.value : null;
+    } else if (typeof localStorage !== 'undefined') {
+      raw = localStorage.getItem('vault_vib_history');
+    }
+    if (raw) STATE.history = JSON.parse(raw);
+  } catch (e) { STATE.history = []; }
+}
+
+function renderHistory() {
+  const c = el('#history-list');
+  el('#history-count').textContent = `${STATE.history.length} saved analys${STATE.history.length === 1 ? 'is' : 'es'}.`;
+  if (STATE.history.length === 0) {
+    c.innerHTML = '<div class="dim">No analyses saved yet. Run a diagnosis and click SAVE TO HISTORY.</div>';
+    return;
+  }
+  c.innerHTML = STATE.history.map((h, i) => {
+    const d = new Date(h.timestamp).toLocaleString('en-GB');
+    const top = h.top && h.top[0] ? h.top[0] : { name: '?', sev: '?', conf: 0 };
+    return `<div class="history-item" data-idx="${i}">
+      <div><div class="bright">${escapeHtml(h.assetName)}</div><div class="meta">${d} &mdash; ${escapeHtml(top.name)} (${top.conf}%)</div></div>
+      <div><span class="badge sev-${top.sev}">${(top.sev||'').toUpperCase()}</span></div>
+    </div>`;
+  }).join('');
+  els('.history-item').forEach(it => it.onclick = () => showHistoryItem(parseInt(it.dataset.idx)));
+}
+
+function showHistoryItem(idx) {
+  const h = STATE.history[idx];
+  if (!h) return;
+  const w = window.open('', '_blank');
+  if (w) {
+    w.document.write('<pre style="font-family:monospace; white-space:pre-wrap; padding:20px; background:#000; color:#39ff41;">' + escapeHtml(h.report) + '</pre>');
+    w.document.title = 'VAULT-VIB — ' + h.assetName;
+  } else {
+    alert(h.report);
+  }
+}
+
+function renderRulebook() {
+  const c = el('#rulebook-list');
+  const allF = [].concat(...Object.values(FEATURES));
+  c.innerHTML = RULES.map(r => {
+    const sigNames = (r.required || []).map(fid => {
+      const f = allF.find(x => x[0] === fid);
+      return f ? f[1].replace(/&[a-z]+;/g,'') : fid;
+    }).join(' + ');
+    return `<div class="rule-entry">
+      <div class="name">${escapeHtml(r.name)} <span class="dim" style="font-size:15px;">[${(r.sev||'').toUpperCase()}]</span></div>
+      <div class="sig">Signature: ${escapeHtml(sigNames || 'none')}</div>
+      <div class="sig">Enlight: ${escapeHtml(r.enlight)}</div>
+    </div>`;
+  }).join('');
+}
+
+function setStatus(txt, cls) {
+  const s = el('#status-text');
+  s.textContent = txt;
+  s.className = cls || 'bright';
+}
+
+function switchTab(name) {
+  els('nav button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  ['new','history','rulebook','about'].forEach(t => {
+    el('#tab-' + t).classList.toggle('hidden', t !== name);
+  });
+  if (name === 'history') renderHistory();
+  if (name === 'rulebook') renderRulebook();
+}
+
+function loadDemo() {
+  els('.feature-grid input').forEach(cb => cb.checked = false);
+  el('#asset_name').value = 'DEMO-PMP-07 DE';
+  el('#machine_type').value = 'pump';
+  el('#rpm').value = '2970';
+  el('#line_freq').value = '50';
+  el('#notes').value = 'Demo data: parallel misalignment signature on a centrifugal pump driven end bearing.';
+  ['p1x_v','p1x_h','p2x_r','p2x_gt_1x'].forEach(fid => {
+    const cb = document.querySelector(`input[data-f="${fid}"]`);
+    if (cb) cb.checked = true;
+  });
+  setStatus('DEMO DATA LOADED — CLICK RUN DIAGNOSIS', 'bright');
+}
+
+function clearForm() {
+  els('.feature-grid input').forEach(cb => cb.checked = false);
+  el('#asset_name').value = '';
+  el('#rpm').value = '';
+  el('#notes').value = '';
+  el('#results').innerHTML = '';
+  setStatus('FORM CLEARED', 'bright');
+}
+
+async function init() {
+  Object.keys(FEATURES).forEach(k => buildFeatureGroup(k, 'fg-' + k));
+  await loadHistory();
+  el('#rules-count').textContent = RULES.length;
+
+  el('#diagnose-btn').onclick = runDiagnosis;
+  el('#clear-btn').onclick = clearForm;
+  el('#demo-btn').onclick = loadDemo;
+  el('#clear-history').onclick = async () => {
+    if (confirm('Purge all saved analyses? This cannot be undone.')) {
+      STATE.history = [];
+      await persist();
+      renderHistory();
+    }
+  };
+  el('#operator').onchange = (e) => {
+    el('#status-ops').innerHTML = `OPERATOR: ${e.target.value} | RULES LOADED: ${RULES.length} | MODE: OFFLINE`;
+  };
+  el('#theme-btn').onclick = () => {
+    document.body.classList.toggle('amber');
+    el('#theme-btn').textContent = document.body.classList.contains('amber') ? 'GREEN' : 'AMBER';
+  };
+  els('nav button').forEach(b => b.onclick = () => switchTab(b.dataset.tab));
+}
+
+function runBoot() {
+  const lines = els('#boot .line');
+  lines.forEach((l, i) => {
+    l.style.animationDelay = (i * 0.12) + 's';
+  });
+  const done = () => {
+    el('#boot').style.display = 'none';
+    el('#app').style.display = 'block';
+    init();
+  };
+  const totalMs = lines.length * 120 + 400;
+  const skip = () => { done(); document.removeEventListener('keydown', skip); document.removeEventListener('click', skip); };
+  setTimeout(done, totalMs + 1500);
+  document.addEventListener('keydown', skip);
+  document.addEventListener('click', skip);
+}
+
+runBoot();
+
+// ============================================================================
+// CLAUDE_HOOK — AI INTEGRATION STUB (for future use, currently disabled)
+// ============================================================================
+// When you're ready to plug in Claude for complex cases, flip AI_MODE to true,
+// paste your API key (or better: put it behind a small backend proxy so it's
+// not exposed in the HTML), and the diagnose button will call askClaude() for
+// a second opinion alongside the rules engine.
+//
+// WHY: the rules engine handles the 80% case (the 53 North book). Claude is
+// useful for (a) ambiguous spectra with conflicting features, (b) unusual
+// machines, (c) reading an attached PDF/image directly.
+//
+// COST: using Haiku 4.5 at ~2k in / 1.5k out per analysis is roughly
+// 0.5-1p per diagnosis. Budget accordingly.
+// ============================================================================
+const AI_MODE = false;
+async function askClaude(analysisData) {
+  if (!AI_MODE) return null;
+  const API_KEY = ''; // <-- paste key here, or load from a settings field
+  if (!API_KEY) { console.warn('No API key set'); return null; }
+  const systemPrompt = `You are VAULT-VIB's AI second opinion. You have the 53 North diagnostic knowledge plus general vibration analysis expertise. The local rules engine has already scored the likely faults. Your job: (1) validate the top pick, (2) flag anything the rules engine missed, (3) suggest any extra confirmatory tests specific to this machine. Output should be tight — no more than 200 words. The operator will read this on a CRT terminal at 2am, be direct and useful.`;
+  const userPrompt = `Machine: ${analysisData.machineType}, RPM ${analysisData.rpm}.\nFeatures observed: ${analysisData.features.join(', ')}.\nRules engine top pick: ${analysisData.top[0].name} (${analysisData.top[0].conf}% confidence).\nOther candidates: ${analysisData.top.slice(1).map(t => t.name).join(', ')}.\nOperator notes: ${analysisData.notes || 'none'}.\n\nYour second opinion:`;
+  try {
+    const r = await fetch('https://api.anthropic.com/v1/messages', {
+      method: 'POST',
+      headers: { 'content-type': 'application/json', 'x-api-key': API_KEY, 'anthropic-version': '2023-06-01' },
+      body: JSON.stringify({
+        model: 'claude-haiku-4-5-20251001',
+        max_tokens: 600,
+        system: systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }]
+      })
+    });
+    const j = await r.json();
+    return j.content && j.content[0] ? j.content[0].text : null;
+  } catch (e) { console.error(e); return null; }
+}
+</script>
+</body>
+</html>
